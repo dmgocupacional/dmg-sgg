@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SGG — Gestão DMG</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#1A2F5A;--navy-d:#0F1F3D;--navy-l:#2A4A7F;--orange:#D4720A;--orange-l:#F36F21;--white:#FFF;--g50:#F8FAFC;--g100:#F1F5F9;--g200:#E2E8F0;--g300:#CBD5E1;--g400:#94A3B8;--g600:#475569;--g800:#1E293B;--green:#059669;--red:#DC2626;--radius:14px}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--navy-d);color:var(--white);min-height:100vh}
+.nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(15,31,61,.97);backdrop-filter:blur(12px);border-bottom:3px solid var(--orange);display:flex;align-items:center;gap:16px;padding:0 24px;height:52px}
+.nav-brand{font-family:'Montserrat',sans-serif;font-weight:800;font-size:14px;letter-spacing:2px}
+.nav-brand span{color:var(--orange)}
+.nav-tabs{display:flex;gap:4px;flex:1;margin-left:16px}
+.nav-tab{padding:6px 14px;border-radius:8px;border:none;background:transparent;color:var(--g400);font-family:'Montserrat',sans-serif;font-weight:600;font-size:11px;cursor:pointer;transition:all .2s}
+.nav-tab.active{background:rgba(212,114,10,.15);color:var(--orange)}
+.nav-tab:hover:not(.active){background:rgba(255,255,255,.06);color:var(--white)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.api-status{font-size:10px;font-weight:600;padding:4px 10px;border-radius:20px;font-family:'Montserrat',sans-serif}
+.api-status.ok{background:rgba(5,150,105,.15);color:#34D399;border:1px solid rgba(5,150,105,.2)}
+.api-status.err{background:rgba(220,38,38,.15);color:#F87171;border:1px solid rgba(220,38,38,.2)}
+.api-status.pend{background:rgba(148,163,184,.1);color:var(--g400);border:1px solid rgba(148,163,184,.15)}
+.btn-nav{padding:6px 14px;border-radius:8px;border:1.5px solid rgba(255,255,255,.15);background:transparent;color:var(--white);font-family:'Montserrat',sans-serif;font-weight:600;font-size:10px;cursor:pointer;transition:all .2s}
+.btn-nav:hover{background:rgba(255,255,255,.08)}
+.btn-nav.orange{background:var(--orange);border-color:var(--orange)}
+.page{display:none;padding:70px 0 40px;min-height:100vh}
+.page.active{display:block}
+.container{max-width:980px;margin:0 auto;padding:0 24px}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:24px;margin-bottom:16px}
+.card-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.odot{width:10px;height:10px;border-radius:50%;background:var(--orange);flex-shrink:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid.full{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;color:var(--g400);font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.field input,.field select,.field textarea{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 14px;color:var(--white);font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border-color .2s;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--orange)}
+.field select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394A3B8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;background-color:rgba(255,255,255,.06)}
+.field select option{background:#0F1F3D}
+.field textarea{resize:vertical;min-height:70px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:10px;border:none;font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--orange);color:var(--white)}
+.btn-primary:hover{background:var(--orange-l);transform:scale(1.02)}
+.btn-secondary{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);color:var(--g300)}
+.btn-secondary:hover{border-color:rgba(255,255,255,.3);color:var(--white)}
+.btn-ghost{background:transparent;border:1.5px dashed rgba(255,255,255,.15);color:var(--g400)}
+.btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
+.btn-danger{background:rgba(220,38,38,.1);border:1.5px solid rgba(220,38,38,.2);color:#F87171}
+.btn-danger:hover{background:var(--red);color:var(--white)}
+.btn-green{background:var(--green);color:var(--white)}
+.btn-green:hover{opacity:.9}
+.btn-blue{background:rgba(59,130,246,.15);border:1.5px solid rgba(59,130,246,.25);color:#93C5FD}
+.btn-blue:hover{background:#3B82F6;color:var(--white)}
+.page-header{margin-bottom:28px;padding-top:12px}
+.page-header .tag{display:inline-block;background:var(--orange);color:var(--white);font-family:'Montserrat',sans-serif;font-weight:700;font-size:10px;padding:3px 12px;border-radius:20px;letter-spacing:1px;margin-bottom:10px}
+.page-header h1{font-family:'Montserrat',sans-serif;font-weight:800;font-size:28px;letter-spacing:-1px}
+.page-header p{font-size:14px;color:var(--g400);margin-top:6px}
+.empresa-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:20px}
+.empresa-card{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:18px;transition:all .25s;position:relative}
+.empresa-card:hover{border-color:rgba(212,114,10,.3)}
+.ec-name{font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;margin-bottom:4px}
+.ec-units{font-size:11px;color:var(--g400);margin-bottom:12px}
+.ec-badge{position:absolute;top:10px;right:10px;background:var(--orange);color:var(--white);font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;font-family:'Montserrat',sans-serif}
+.ec-actions{display:flex;gap:6px;flex-wrap:wrap}
+.func-card{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.06);border-radius:var(--radius);padding:14px;display:flex;align-items:center;gap:12px;transition:border-color .2s;margin-bottom:8px}
+.func-card:hover{border-color:rgba(255,255,255,.15)}
+.fc-avatar{width:38px;height:38px;border-radius:50%;background:rgba(212,114,10,.2);border:2px solid rgba(212,114,10,.3);display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;color:var(--orange);flex-shrink:0}
+.fc-info{flex:1;min-width:0}
+.fc-name{font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-meta{font-size:11px;color:var(--g400);margin-top:2px}
+.fc-tags{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.ftag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;font-family:'Montserrat',sans-serif}
+.ftag.adm{background:rgba(5,150,105,.15);color:#34D399;border:1px solid rgba(5,150,105,.2)}
+.ftag.per{background:rgba(59,130,246,.12);color:#93C5FD;border:1px solid rgba(59,130,246,.2)}
+.ftag.dem{background:rgba(239,68,68,.12);color:#FCA5A5;border:1px solid rgba(239,68,68,.2)}
+.ftag.ret{background:rgba(212,114,10,.15);color:#FDBA74;border:1px solid rgba(212,114,10,.2)}
+.ftag.mud{background:rgba(139,92,246,.12);color:#C4B5FD;border:1px solid rgba(139,92,246,.2)}
+.ftag.neu{background:rgba(255,255,255,.06);color:var(--g300);border:1px solid rgba(255,255,255,.08)}
+.fc-actions{display:flex;gap:5px;flex-shrink:0}
+.icon-btn{width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .2s;color:var(--g300)}
+.icon-btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+.icon-btn.del:hover{background:rgba(220,38,38,.15);border-color:rgba(220,38,38,.3);color:#F87171}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal{background:var(--navy-d);border:2px solid rgba(212,114,10,.3);border-radius:20px;width:100%;max-width:620px;max-height:92vh;overflow-y:auto}
+.modal-header{padding:18px 22px 14px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--navy-d);z-index:1}
+.modal-header h2{font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;flex:1}
+.modal-body{padding:18px 22px}
+.modal-footer{padding:14px 22px;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:var(--navy-d)}
+.stats-row{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.stat-box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:14px 18px;flex:1;min-width:90px}
+.stat-box .sv{font-family:'Montserrat',sans-serif;font-weight:800;font-size:26px;color:var(--orange)}
+.stat-box .sl{font-size:11px;color:var(--g400);margin-top:2px}
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px}
+.divider{height:1px;background:rgba(255,255,255,.06);margin:14px 0}
+.filter-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.filter-btn{padding:5px 12px;border-radius:20px;border:1.5px solid rgba(255,255,255,.1);background:transparent;color:var(--g400);font-family:'Montserrat',sans-serif;font-weight:600;font-size:11px;cursor:pointer;transition:all .2s}
+.filter-btn.active{background:rgba(212,114,10,.15);border-color:rgba(212,114,10,.4);color:var(--orange)}
+.search-input{flex:1;max-width:260px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);border-radius:20px;padding:6px 14px;color:var(--white);font-size:12px;outline:none}
+.search-input:focus{border-color:var(--orange)}
+.search-input::placeholder{color:rgba(255,255,255,.2)}
+.export-block{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px;font-family:monospace;font-size:12px;color:var(--g200);line-height:1.9;white-space:pre-wrap;margin-bottom:10px}
+.link-box{background:rgba(212,114,10,.06);border:1.5px solid rgba(212,114,10,.25);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.link-url{flex:1;font-size:11px;color:var(--g300);word-break:break-all;font-family:monospace}
+.empty-state{text-align:center;padding:40px 20px;color:var(--g400)}
+.empty-state .ei{font-size:36px;margin-bottom:10px;opacity:.35}
+.empty-state p{font-size:13px}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:var(--white);padding:10px 22px;border-radius:12px;font-size:13px;font-weight:600;z-index:999;transition:transform .35s;border:1px solid var(--orange);pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.req{color:var(--orange)}
+.loader{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fade-in{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* SETUP PAGE */
+.setup-card{max-width:580px;margin:0 auto;background:rgba(255,255,255,.04);border:2px solid rgba(212,114,10,.3);border-radius:20px;padding:32px}
+.setup-card h2{font-family:'Montserrat',sans-serif;font-weight:800;font-size:20px;margin-bottom:8px}
+.setup-card p{font-size:13px;color:var(--g400);margin-bottom:20px;line-height:1.6}
+.setup-steps{counter-reset:step}
+.setup-step{display:flex;gap:14px;margin-bottom:18px;align-items:flex-start}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--orange);color:#fff;font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-content{flex:1}
+.step-content strong{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.step-content p{font-size:12px;color:var(--g400);line-height:1.5}
+.step-content code{background:rgba(255,255,255,.08);padding:2px 7px;border-radius:5px;font-size:11px;font-family:monospace;color:var(--orange)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">DMG <span>SGG</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tab-empresas" onclick="goPage('empresas')">Empresas</button>
+    <button class="nav-tab" id="tab-funcionarios" onclick="goPage('funcionarios')">Funcionários</button>
+    <button class="nav-tab" id="tab-historico" onclick="goPage('historico')">Histórico</button>
+    <button class="nav-tab" id="tab-config" onclick="goPage('config')">⚙ Config</button>
+  </div>
+  <div class="nav-right">
+    <span class="api-status pend" id="api-status">● Sem conexão</span>
+    <button class="btn-nav orange" onclick="exportarCSV()">⬇ CSV</button>
+  </div>
+</nav>
+
+<!-- PAGE: CONFIG -->
+<div class="page active" id="page-config">
+<div class="container" style="padding-top:20px">
+  <div class="page-header fade-in">
+    <div class="tag">CONFIGURAÇÃO</div>
+    <h1>Conectar ao Google Sheets</h1>
+    <p>Configure uma vez. Todos os dados ficam na sua planilha.</p>
+  </div>
+  <div class="setup-card fade-in">
+    <h2>Passo a passo</h2>
+    <p>Siga as etapas abaixo para conectar o sistema ao seu Google Sheets.</p>
+    <div class="setup-step"><div class="step-num">1</div><div class="step-content"><strong>Crie o Google Sheet</strong><p>Acesse <a href="https://sheets.google.com" target="_blank" style="color:var(--orange)">sheets.google.com</a> → Novo → Planilha em branco. Dê o nome <code>SGG Admissional</code>.</p></div></div>
+    <div class="setup-step"><div class="step-num">2</div><div class="step-content"><strong>Abra o Apps Script</strong><p>No menu do Sheets: <code>Extensões → Apps Script</code>. Apague o código existente.</p></div></div>
+    <div class="setup-step"><div class="step-num">3</div><div class="step-content"><strong>Cole o código</strong><p>Abra o arquivo <code>apps-script.js</code> que veio junto, copie tudo e cole no editor. Salve com <code>Ctrl+S</code>.</p></div></div>
+    <div class="setup-step"><div class="step-num">4</div><div class="step-content"><strong>Execute o setup</strong><p>No editor, selecione a função <code>setup</code> no menu e clique em <strong>Executar</strong>. Autorize quando pedido. Isso cria as abas automaticamente.</p></div></div>
+    <div class="setup-step"><div class="step-num">5</div><div class="step-content"><strong>Publique como Web App</strong><p><code>Implantar → Nova implantação → Tipo: Web App</code>. Em "Quem tem acesso" selecione <code>Qualquer pessoa</code>. Clique em Implantar e copie a URL.</p></div></div>
+    <div class="setup-step"><div class="step-num">6</div><div class="step-content"><strong>Cole a URL abaixo</strong><p>Colar a URL do Web App e clicar em Conectar.</p></div></div>
+    <div class="divider"></div>
+    <div class="field" style="margin-bottom:12px">
+      <label>URL do Web App (Apps Script)</label>
+      <input id="api-url-input" type="text" placeholder="https://script.google.com/macros/s/..." style="font-size:12px;font-family:monospace">
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="salvarConfig()" style="flex:1">Conectar e Testar</button>
+      <button class="btn btn-secondary" onclick="testarConexao()">Testar</button>
+    </div>
+    <div id="config-msg" style="margin-top:12px;font-size:12px;color:var(--g400)"></div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE: EMPRESAS -->
+<div class="page" id="page-empresas">
+<div class="container">
+  <div class="page-header fade-in">
+    <div class="tag">GESTÃO DE CLIENTES</div>
+    <h1>Empresas</h1>
+    <p>Gerencie as empresas e gere links para os clientes preencherem.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="sv" id="st-ne">0</div><div class="sl">Empresas</div></div>
+    <div class="stat-box"><div class="sv" id="st-nu">0</div><div class="sl">Unidades</div></div>
+    <div class="stat-box"><div class="sv" id="st-nf">0</div><div class="sl">Funcionários</div></div>
+  </div>
+  <div class="sec-header">
+    <div class="sec-title">Empresas Cadastradas</div>
+    <button class="btn btn-primary" onclick="abrirModalEmpresa()">+ Nova Empresa</button>
+  </div>
+  <div class="empresa-list" id="empresa-list"></div>
+</div>
+</div>
+
+<!-- PAGE: FUNCIONÁRIOS -->
+<div class="page" id="page-funcionarios">
+<div class="container">
+  <div class="page-header fade-in">
+    <div class="tag">LANÇAMENTO INTERNO</div>
+    <h1>Funcionários</h1>
+    <p>Lance funcionários diretamente pelo painel de gestão.</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><div class="odot"></div>Selecione a Empresa</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Empresa <span class="req">*</span></label>
+        <select id="sel-empresa" onchange="onEmpresaChange()"><option value="">— Selecione —</option></select>
+      </div>
+      <div class="field" id="field-unidade" style="display:none">
+        <label>Unidade <span class="req">*</span></label>
+        <select id="sel-unidade" onchange="onUnidadeChange()"><option value="">— Selecione —</option></select>
+      </div>
+    </div>
+  </div>
+  <div id="func-section" style="display:none">
+    <div class="sec-header">
+      <div class="sec-title" id="func-section-title">Funcionários</div>
+      <button class="btn btn-primary" onclick="abrirModalFunc()">+ Novo Funcionário</button>
+    </div>
+    <div class="filter-bar">
+      <input class="search-input" id="busca-func" placeholder="Nome, CPF, função..." oninput="renderFuncs()">
+      <button class="filter-btn active" id="fb-all" onclick="setFiltro('')">Todos</button>
+      <button class="filter-btn" id="fb-adm" onclick="setFiltro('ADMISSIONAL')">Admissional</button>
+      <button class="filter-btn" id="fb-per" onclick="setFiltro('PERIÓDICO')">Periódico</button>
+      <button class="filter-btn" id="fb-dem" onclick="setFiltro('DEMISSIONAL')">Demissional</button>
+    </div>
+    <div id="func-list"></div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE: HISTORICO -->
+<div class="page" id="page-historico">
+<div class="container">
+  <div class="page-header fade-in">
+    <div class="tag">HISTÓRICO</div>
+    <h1>Todos os Registros</h1>
+    <p>Visualize, copie e exporte no formato SGG.</p>
+  </div>
+  <div class="filter-bar">
+    <input class="search-input" id="busca-hist" placeholder="Nome, CPF, empresa..." oninput="renderHistorico()" style="max-width:220px">
+    <select id="hist-emp-filter" onchange="renderHistorico()" style="background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);border-radius:20px;padding:6px 28px 6px 14px;color:var(--white);font-size:12px;outline:none;cursor:pointer;appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394A3B8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 10px center;background-color:rgba(255,255,255,.06)">
+      <option value="">Todas as empresas</option>
+    </select>
+    <select id="hist-orig-filter" onchange="renderHistorico()" style="background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);border-radius:20px;padding:6px 28px 6px 14px;color:var(--white);font-size:12px;outline:none;cursor:pointer;appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394A3B8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 10px center;background-color:rgba(255,255,255,.06)">
+      <option value="">Todas as origens</option>
+      <option value="gestao">Gestão (interno)</option>
+      <option value="cliente">Cliente (link)</option>
+    </select>
+    <button class="btn btn-primary" style="margin-left:auto" onclick="exportarCSV()">⬇ Exportar CSV</button>
+  </div>
+  <div id="hist-list"></div>
+</div>
+</div>
+
+<!-- MODAL: EMPRESA -->
+<div class="modal-overlay" id="modal-empresa">
+<div class="modal">
+  <div class="modal-header"><h2 id="me-title">Nova Empresa</h2><button class="icon-btn" onclick="fecharModal('modal-empresa')">✕</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="me-id">
+    <div class="form-grid full" style="margin-bottom:10px">
+      <div class="field"><label>Nome da Empresa <span class="req">*</span></label><input id="me-nome" type="text" placeholder="VIGENT CONSTRUÇÕES" oninput="this.value=this.value.toUpperCase()"></div>
+    </div>
+    <div class="field" style="margin-bottom:14px"><label>CNPJ</label><input id="me-cnpj" type="text" placeholder="00.000.000/0000-00" maxlength="18" oninput="fmtCnpj(this)"></div>
+    <div class="divider"></div>
+    <div class="sec-header" style="margin-bottom:8px">
+      <div class="sec-title" style="font-size:13px">Unidades</div>
+      <button class="btn btn-ghost" style="font-size:11px;padding:6px 12px" onclick="addUnitInput()">+ Adicionar</button>
+    </div>
+    <div id="unit-inputs"></div>
+    <div style="font-size:10px;color:var(--g400);margin-top:4px">Formato: CIDADE/UF — ex: ITAPEVI/SP</div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-secondary" onclick="fecharModal('modal-empresa')">Cancelar</button>
+    <button class="btn btn-primary" id="me-save-btn" onclick="salvarEmpresa()">Salvar</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL: FUNCIONÁRIO -->
+<div class="modal-overlay" id="modal-func">
+<div class="modal">
+  <div class="modal-header"><h2 id="mf-title">Novo Funcionário</h2><button class="icon-btn" onclick="fecharModal('modal-func')">✕</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="mf-id">
+    <div class="form-grid full" style="margin-bottom:8px">
+      <div class="field"><label>Nome Completo <span class="req">*</span></label><input id="mf-nome" type="text" placeholder="NOME EM MAIÚSCULAS" oninput="this.value=this.value.toUpperCase()"></div>
+    </div>
+    <div class="form-grid" style="margin-bottom:8px">
+      <div class="field"><label>CPF <span class="req">*</span></label><input id="mf-cpf" type="text" placeholder="000.000.000-00" maxlength="14" oninput="fmtCpf(this)"></div>
+      <div class="field"><label>Nascimento <span class="req">*</span></label><input id="mf-nasc" type="date"></div>
+    </div>
+    <div class="form-grid" style="margin-bottom:8px">
+      <div class="field"><label>Função <span class="req">*</span></label><input id="mf-funcao" type="text" placeholder="ENCANADOR I" oninput="this.value=this.value.toUpperCase()"></div>
+      <div class="field"><label>Setor</label><input id="mf-setor" type="text" placeholder="OPERAÇÕES" oninput="this.value=this.value.toUpperCase()"></div>
+    </div>
+    <div class="form-grid" style="margin-bottom:8px">
+      <div class="field"><label>Tipo de Exame <span class="req">*</span></label>
+        <select id="mf-tipo" onchange="updateDataLabel()">
+          <option value="ADMISSIONAL">Admissional</option>
+          <option value="PERIÓDICO">Periódico</option>
+          <option value="DEMISSIONAL">Demissional</option>
+          <option value="RETORNO AO TRABALHO">Retorno ao Trabalho</option>
+          <option value="MUDANÇA DE FUNÇÃO">Mudança de Função</option>
+        </select>
+      </div>
+      <div class="field"><label id="mf-data-label">Data da Admissão</label><input id="mf-data-adm" type="date"></div>
+    </div>
+    <div class="form-grid full">
+      <div class="field"><label>Observações</label><textarea id="mf-obs" placeholder="Informações adicionais..."></textarea></div>
+    </div>
+    <div class="divider"></div>
+    <div style="background:rgba(212,114,10,.05);border:1px solid rgba(212,114,10,.2);border-radius:10px;padding:10px 14px">
+      <div style="font-size:10px;color:var(--g400);font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px">Empresa / Unidade</div>
+      <div style="font-size:13px;color:var(--orange);font-weight:600" id="mf-emp-label">—</div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-secondary" onclick="fecharModal('modal-func')">Cancelar</button>
+    <button class="btn btn-primary" id="mf-save-btn" onclick="salvarFunc()">Salvar</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL: LINK -->
+<div class="modal-overlay" id="modal-link">
+<div class="modal" style="max-width:520px">
+  <div class="modal-header"><h2>Link do Cliente</h2><button class="icon-btn" onclick="fecharModal('modal-link')">✕</button></div>
+  <div class="modal-body">
+    <div style="font-size:13px;color:var(--g400);margin-bottom:14px">Envie este link para o cliente preencher os funcionários.</div>
+    <div class="link-box">
+      <div class="link-url" id="link-url-text">—</div>
+      <button class="btn btn-primary" style="font-size:11px;padding:7px 14px;flex-shrink:0" onclick="copiarLink()">Copiar</button>
+    </div>
+    <div style="font-size:11px;color:var(--g400)">O cliente verá apenas a empresa e unidades vinculadas a este link.</div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-secondary" onclick="fecharModal('modal-link')">Fechar</button>
+    <button class="btn btn-green" onclick="abrirLink()">Abrir Link ↗</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL: VER FORMATO -->
+<div class="modal-overlay" id="modal-view">
+<div class="modal" style="max-width:500px">
+  <div class="modal-header"><h2>Formato SGG</h2><button class="icon-btn" onclick="fecharModal('modal-view')">✕</button></div>
+  <div class="modal-body" id="modal-view-body"></div>
+  <div class="modal-footer">
+    <button class="btn btn-secondary" onclick="fecharModal('modal-view')">Fechar</button>
+    <button class="btn btn-green" onclick="copiarFormato()">📋 Copiar</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var API_URL = '';
+var DB = { empresas: [], funcionarios: [] };
+var _editEmpId = null;
+var _editFuncId = null;
+var _currentEmpId = null;
+var _currentUnid = null;
+var _filtroTipo = '';
+var _copyText = '';
+var _linkUrl = '';
+
+// ── INIT ──
+function init() {
+  API_URL = localStorage.getItem('sgg_api_url') || '';
+  if (API_URL) {
+    document.getElementById('api-url-input').value = API_URL;
+    testarConexao(true);
+  } else {
+    goPage('config');
+  }
+}
+
+// ── CONFIG ──
+function salvarConfig() {
+  var url = document.getElementById('api-url-input').value.trim();
+  if (!url) { toast('Cole a URL do Web App'); return; }
+  API_URL = url;
+  localStorage.setItem('sgg_api_url', url);
+  testarConexao();
+}
+
+function testarConexao(silent) {
+  setApiStatus('pend', '● Conectando...');
+  api({ action: 'getEmpresas' }, function(r) {
+    if (r.empresas !== undefined) {
+      setApiStatus('ok', '● Conectado');
+      DB.empresas = r.empresas;
+      if (!silent) { toast('Conectado com sucesso!'); goPage('empresas'); }
+      else goPage('empresas');
+      carregarTudo();
+    } else {
+      setApiStatus('err', '● Erro na conexão');
+      document.getElementById('config-msg').textContent = 'Erro: ' + (r.error || 'Verifique a URL');
+    }
+  });
+}
+
+function setApiStatus(type, label) {
+  var el = document.getElementById('api-status');
+  el.className = 'api-status ' + type;
+  el.textContent = label;
+}
+
+// ── API ──
+function api(data, cb) {
+  if (!API_URL) { toast('Configure a URL do Apps Script primeiro'); goPage('config'); return; }
+  fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify(data)
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(r) { cb(r); })
+  .catch(function(e) { cb({ error: e.message }); setApiStatus('err', '● Sem conexão'); });
+}
+
+function carregarTudo() {
+  api({ action: 'getEmpresas' }, function(r) {
+    if (r.empresas) { DB.empresas = r.empresas; renderEmpresaList(); updateStats(); renderHistEmpresas(); renderSelEmpresas(); }
+  });
+  api({ action: 'getFuncionarios', empresaId: '' }, function(r) {
+    if (r.funcionarios) { DB.funcionarios = r.funcionarios; updateStats(); }
+  });
+}
+
+// ── NAV ──
+function goPage(p) {
+  document.querySelectorAll('.page').forEach(function(el) { el.classList.remove('active'); });
+  document.querySelectorAll('.nav-tab').forEach(function(el) { el.classList.remove('active'); });
+  document.getElementById('page-' + p).classList.add('active');
+  document.getElementById('tab-' + p).classList.add('active');
+  if (p === 'historico') { carregarHistorico(); }
+  if (p === 'funcionarios') { renderSelEmpresas(); }
+}
+
+// ── EMPRESA ──
+function abrirModalEmpresa(id) {
+  _editEmpId = id || null;
+  if (id) {
+    var e = DB.empresas.find(function(x) { return x.id === id; });
+    document.getElementById('me-nome').value = e.nome;
+    document.getElementById('me-cnpj').value = e.cnpj || '';
+    document.getElementById('me-title').textContent = 'Editar Empresa';
+    renderUnitInputs(e.unidades || []);
+  } else {
+    document.getElementById('me-nome').value = '';
+    document.getElementById('me-cnpj').value = '';
+    document.getElementById('me-title').textContent = 'Nova Empresa';
+    renderUnitInputs(['']);
+  }
+  document.getElementById('me-id').value = id || '';
+  abrirModal('modal-empresa');
+}
+
+function renderUnitInputs(units) {
+  var c = document.getElementById('unit-inputs');
+  c.innerHTML = '';
+  units.forEach(function(u) {
+    var d = document.createElement('div');
+    d.style.cssText = 'display:flex;gap:8px;margin-bottom:8px';
+    d.innerHTML = '<input type="text" class="unit-field" value="' + (u || '') + '" placeholder="ITAPEVI/SP" style="flex:1;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;color:#fff;font-size:13px;outline:none">' +
+      '<button class="icon-btn del" onclick="this.parentElement.remove()" style="flex-shrink:0">✕</button>';
+    d.querySelector('input').oninput = function() { this.value = this.value.toUpperCase(); };
+    c.appendChild(d);
+  });
+}
+
+function addUnitInput() {
+  var c = document.getElementById('unit-inputs');
+  var d = document.createElement('div');
+  d.style.cssText = 'display:flex;gap:8px;margin-bottom:8px';
+  d.innerHTML = '<input type="text" class="unit-field" placeholder="CIDADE/UF" style="flex:1;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 13px;color:#fff;font-size:13px;outline:none">' +
+    '<button class="icon-btn del" onclick="this.parentElement.remove()">✕</button>';
+  d.querySelector('input').oninput = function() { this.value = this.value.toUpperCase(); };
+  c.appendChild(d);
+  d.querySelector('input').focus();
+}
+
+function salvarEmpresa() {
+  var nome = document.getElementById('me-nome').value.trim();
+  if (!nome) { toast('Informe o nome da empresa'); return; }
+  var cnpj = document.getElementById('me-cnpj').value.trim();
+  var units = [];
+  document.querySelectorAll('.unit-field').forEach(function(el) { var v = el.value.trim(); if (v) units.push(v); });
+  var btn = document.getElementById('me-save-btn');
+  btn.innerHTML = '<span class="loader"></span>Salvando...';
+  btn.disabled = true;
+  api({ action: 'saveEmpresa', id: _editEmpId || '', nome: nome, cnpj: cnpj, unidades: units }, function(r) {
+    btn.innerHTML = 'Salvar'; btn.disabled = false;
+    if (r.ok) {
+      toast(_editEmpId ? 'Empresa atualizada' : 'Empresa cadastrada');
+      fecharModal('modal-empresa');
+      carregarTudo();
+    } else { toast('Erro: ' + (r.error || 'tente novamente')); }
+  });
+}
+
+function excluirEmpresa(id) {
+  if (!confirm('Excluir empresa e todos os funcionários vinculados?')) return;
+  api({ action: 'deleteEmpresa', id: id }, function(r) {
+    if (r.ok) { toast('Empresa excluída'); carregarTudo(); }
+    else toast('Erro ao excluir');
+  });
+}
+
+function gerarLink(empId) {
+  var clienteUrl = window.location.href.replace('sgg-gestao.html', 'sgg-cliente.html');
+  // Fallback se estiver em file://
+  if (clienteUrl.indexOf('file://') === 0 || clienteUrl === window.location.href) {
+    clienteUrl = 'sgg-cliente.html';
+  }
+  var url = clienteUrl + '?emp=' + encodeURIComponent(empId) + '&api=' + encodeURIComponent(API_URL);
+  _linkUrl = url;
+  document.getElementById('link-url-text').textContent = url;
+  abrirModal('modal-link');
+}
+
+function copiarLink() {
+  navigator.clipboard.writeText(_linkUrl).then(function() { toast('Link copiado!'); }).catch(function() { toast('Selecione e copie manualmente'); });
+}
+
+function abrirLink() { window.open(_linkUrl, '_blank'); }
+
+function renderEmpresaList() {
+  var c = document.getElementById('empresa-list');
+  if (!DB.empresas.length) {
+    c.innerHTML = '<div class="empty-state fade-in" style="grid-column:1/-1"><div class="ei">🏢</div><p>Nenhuma empresa cadastrada.</p></div>';
+    return;
+  }
+  c.innerHTML = '';
+  DB.empresas.forEach(function(e) {
+    var nf = DB.funcionarios.filter(function(f) { return f.empresaId === e.id; }).length;
+    var d = document.createElement('div');
+    d.className = 'empresa-card fade-in';
+    d.innerHTML =
+      '<div class="ec-badge">' + nf + ' func.</div>' +
+      '<div class="ec-name">' + e.nome + '</div>' +
+      '<div class="ec-units">' + (e.unidades && e.unidades.length ? e.unidades.join(' · ') : 'Unidade única') + '</div>' +
+      '<div class="ec-actions">' +
+        '<button class="btn btn-secondary" style="font-size:10px;padding:5px 10px" onclick="abrirModalEmpresa(\'' + e.id + '\')">✏</button>' +
+        '<button class="btn btn-danger" style="font-size:10px;padding:5px 10px" onclick="excluirEmpresa(\'' + e.id + '\')">✕</button>' +
+        '<button class="btn btn-blue" style="font-size:10px;padding:5px 12px" onclick="gerarLink(\'' + e.id + '\')">🔗 Link Cliente</button>' +
+        '<button class="btn btn-primary" style="font-size:10px;padding:5px 12px" onclick="irParaFuncs(\'' + e.id + '\')">Lançar →</button>' +
+      '</div>';
+    c.appendChild(d);
+  });
+}
+
+function irParaFuncs(empId) {
+  goPage('funcionarios');
+  setTimeout(function() { document.getElementById('sel-empresa').value = empId; onEmpresaChange(); }, 60);
+}
+
+// ── FUNCIONÁRIO ──
+function onEmpresaChange() {
+  var empId = document.getElementById('sel-empresa').value;
+  _currentEmpId = empId;
+  _currentUnid = null;
+  var fu = document.getElementById('field-unidade');
+  var fs = document.getElementById('func-section');
+  if (!empId) { fu.style.display = 'none'; fs.style.display = 'none'; return; }
+  var emp = DB.empresas.find(function(e) { return e.id === empId; });
+  if (!emp) return;
+  var selU = document.getElementById('sel-unidade');
+  if (emp.unidades && emp.unidades.length > 1) {
+    fu.style.display = '';
+    selU.innerHTML = '<option value="">— Selecione —</option>';
+    emp.unidades.forEach(function(u) { selU.innerHTML += '<option value="' + u + '">' + u + '</option>'; });
+    fs.style.display = 'none';
+  } else {
+    fu.style.display = 'none';
+    _currentUnid = (emp.unidades && emp.unidades.length) ? emp.unidades[0] : '';
+    fs.style.display = '';
+    updateFuncHeader(emp);
+    carregarFuncs(empId);
+  }
+}
+
+function onUnidadeChange() {
+  var unid = document.getElementById('sel-unidade').value;
+  _currentUnid = unid;
+  var empId = _currentEmpId;
+  var emp = DB.empresas.find(function(e) { return e.id === empId; });
+  var fs = document.getElementById('func-section');
+  if (unid) { fs.style.display = ''; updateFuncHeader(emp); carregarFuncs(empId); }
+  else { fs.style.display = 'none'; }
+}
+
+function updateFuncHeader(emp) {
+  document.getElementById('func-section-title').textContent = emp.nome + (_currentUnid ? ' — ' + _currentUnid : '');
+}
+
+function carregarFuncs(empId) {
+  var list = document.getElementById('func-list');
+  list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--g400)"><span class="loader"></span>Carregando...</div>';
+  api({ action: 'getFuncionarios', empresaId: empId }, function(r) {
+    if (r.funcionarios) {
+      DB.funcionarios = DB.funcionarios.filter(function(f) { return f.empresaId !== empId; }).concat(r.funcionarios);
+      renderFuncs();
+      updateStats();
+    }
+  });
+}
+
+function setFiltro(tipo) {
+  _filtroTipo = tipo;
+  ['all','adm','per','dem'].forEach(function(k) { document.getElementById('fb-'+k).classList.remove('active'); });
+  document.getElementById('fb-' + (tipo === '' ? 'all' : tipo === 'ADMISSIONAL' ? 'adm' : tipo === 'PERIÓDICO' ? 'per' : 'dem')).classList.add('active');
+  renderFuncs();
+}
+
+function renderFuncs() {
+  var busca = (document.getElementById('busca-func').value || '').toLowerCase();
+  var multi = (function() { var e = DB.empresas.find(function(x) { return x.id === _currentEmpId; }); return e && e.unidades && e.unidades.length > 1; })();
+  var list = DB.funcionarios.filter(function(f) {
+    if (f.empresaId !== _currentEmpId) return false;
+    if (multi && _currentUnid && f.unidade !== _currentUnid) return false;
+    if (_filtroTipo && f.tipo !== _filtroTipo) return false;
+    if (busca && !(f.nome.toLowerCase().includes(busca) || f.cpf.includes(busca) || (f.funcao || '').toLowerCase().includes(busca))) return false;
+    return true;
+  });
+  var c = document.getElementById('func-list');
+  if (!list.length) { c.innerHTML = '<div class="empty-state"><div class="ei">👷</div><p>Nenhum funcionário encontrado.</p></div>'; return; }
+  c.innerHTML = '';
+  list.forEach(function(f) {
+    var init = f.nome.split(' ').slice(0, 2).map(function(w) { return w[0]; }).join('');
+    var tc = { ADMISSIONAL: 'adm', PERIÓDICO: 'per', DEMISSIONAL: 'dem', 'RETORNO AO TRABALHO': 'ret', 'MUDANÇA DE FUNÇÃO': 'mud' }[f.tipo] || 'adm';
+    var d = document.createElement('div');
+    d.className = 'func-card fade-in';
+    d.innerHTML =
+      '<div class="fc-avatar">' + init + '</div>' +
+      '<div class="fc-info">' +
+        '<div class="fc-name">' + f.nome + '</div>' +
+        '<div class="fc-meta">CPF: ' + f.cpf + (f.nasc ? ' · ' + fmtDate(f.nasc) : '') + (f.unidade ? ' · ' + f.unidade : '') + '</div>' +
+        '<div class="fc-tags"><span class="ftag ' + tc + '">' + f.tipo + '</span><span class="ftag neu">' + f.funcao + '</span>' + (f.dataAdm ? '<span class="ftag neu">' + fmtDate(f.dataAdm) + '</span>' : '') + '</div>' +
+      '</div>' +
+      '<div class="fc-actions">' +
+        '<button class="icon-btn" onclick="verFormato(\'' + f.id + '\')" title="Ver SGG">📋</button>' +
+        '<button class="icon-btn" onclick="editarFunc(\'' + f.id + '\')" title="Editar">✏</button>' +
+        '<button class="icon-btn del" onclick="excluirFunc(\'' + f.id + '\')" title="Excluir">✕</button>' +
+      '</div>';
+    c.appendChild(d);
+  });
+}
+
+function abrirModalFunc(id) {
+  _editFuncId = id || null;
+  var emp = DB.empresas.find(function(e) { return e.id === _currentEmpId; });
+  if (!emp) return;
+  if (emp.unidades && emp.unidades.length > 1 && !_currentUnid) { toast('Selecione a unidade primeiro'); return; }
+  clearFormFunc();
+  document.getElementById('mf-title').textContent = 'Novo Funcionário';
+  document.getElementById('mf-emp-label').textContent = emp.nome + (_currentUnid ? ' — ' + _currentUnid : '');
+  abrirModal('modal-func');
+}
+
+function editarFunc(id) {
+  _editFuncId = id;
+  var f = DB.funcionarios.find(function(x) { return x.id === id; });
+  if (!f) return;
+  var emp = DB.empresas.find(function(e) { return e.id === f.empresaId; });
+  _currentEmpId = f.empresaId;
+  _currentUnid = f.unidade || '';
+  document.getElementById('mf-id').value = f.id;
+  document.getElementById('mf-nome').value = f.nome;
+  document.getElementById('mf-cpf').value = f.cpf;
+  document.getElementById('mf-nasc').value = f.nasc || '';
+  document.getElementById('mf-funcao').value = f.funcao;
+  document.getElementById('mf-setor').value = f.setor || '';
+  document.getElementById('mf-tipo').value = f.tipo;
+  document.getElementById('mf-data-adm').value = f.dataAdm || '';
+  document.getElementById('mf-obs').value = f.obs || '';
+  document.getElementById('mf-title').textContent = 'Editar Funcionário';
+  document.getElementById('mf-emp-label').textContent = (emp ? emp.nome : '') + (f.unidade ? ' — ' + f.unidade : '');
+  updateDataLabel();
+  abrirModal('modal-func');
+}
+
+function clearFormFunc() {
+  ['mf-id','mf-nome','mf-cpf','mf-nasc','mf-funcao','mf-setor','mf-data-adm','mf-obs'].forEach(function(k) { document.getElementById(k).value = ''; });
+  document.getElementById('mf-tipo').value = 'ADMISSIONAL';
+  updateDataLabel();
+}
+
+function updateDataLabel() {
+  var t = document.getElementById('mf-tipo').value;
+  document.getElementById('mf-data-label').textContent = t === 'ADMISSIONAL' ? 'Data da Admissão' : t === 'DEMISSIONAL' ? 'Data da Demissão' : 'Data do Exame';
+}
+
+function salvarFunc() {
+  var nome = document.getElementById('mf-nome').value.trim();
+  var cpf = document.getElementById('mf-cpf').value.trim();
+  var nasc = document.getElementById('mf-nasc').value;
+  var funcao = document.getElementById('mf-funcao').value.trim();
+  if (!nome || !cpf || !nasc || !funcao) { toast('Preencha os campos obrigatórios'); return; }
+  var emp = DB.empresas.find(function(e) { return e.id === _currentEmpId; });
+  var btn = document.getElementById('mf-save-btn');
+  btn.innerHTML = '<span class="loader"></span>Salvando...'; btn.disabled = true;
+  api({
+    action: 'saveFuncionario',
+    id: _editFuncId || '',
+    empresaId: _currentEmpId,
+    empresaNome: emp ? emp.nome : '',
+    unidade: _currentUnid || '',
+    nome: nome, cpf: cpf, nasc: nasc, funcao: funcao,
+    setor: document.getElementById('mf-setor').value.trim(),
+    tipo: document.getElementById('mf-tipo').value,
+    dataAdm: document.getElementById('mf-data-adm').value,
+    obs: document.getElementById('mf-obs').value.trim(),
+    origem: 'gestao'
+  }, function(r) {
+    btn.innerHTML = 'Salvar'; btn.disabled = false;
+    if (r.ok) { toast(_editFuncId ? 'Atualizado' : 'Funcionário salvo'); fecharModal('modal-func'); carregarFuncs(_currentEmpId); }
+    else toast('Erro: ' + (r.error || 'tente novamente'));
+  });
+}
+
+function excluirFunc(id) {
+  if (!confirm('Excluir funcionário?')) return;
+  api({ action: 'deleteFuncionario', id: id }, function(r) {
+    if (r.ok) { toast('Excluído'); carregarFuncs(_currentEmpId); }
+    else toast('Erro ao excluir');
+  });
+}
+
+// ── FORMATO SGG ──
+function gerarTexto(f) {
+  var emp = DB.empresas.find(function(e) { return e.id === f.empresaId; });
+  var empNome = emp ? emp.nome : (f.empresaNome || '');
+  var lines = [
+    'EXAME ' + f.tipo + ' - ' + empNome,
+    f.nome,
+    'CPF: ' + f.cpf,
+    'DATA DE NASC: ' + (f.nasc ? fmtDate(f.nasc) : ''),
+    'FUNÇÃO: ' + f.funcao,
+  ];
+  if (f.setor) lines.push('SETOR: ' + f.setor);
+  if (f.dataAdm) {
+    var lbl = f.tipo === 'ADMISSIONAL' ? 'DATA DA ADMISSÃO' : f.tipo === 'DEMISSIONAL' ? 'DATA DA DEMISSÃO' : 'DATA DO EXAME';
+    lines.push(lbl + ': ' + fmtDate(f.dataAdm));
+  }
+  if (f.unidade) lines.push('LOCAL: ' + f.unidade);
+  if (f.obs) lines.push('OBS: ' + f.obs);
+  return lines.join('\n');
+}
+
+function verFormato(id) {
+  var f = DB.funcionarios.find(function(x) { return x.id === id; });
+  if (!f) return;
+  _copyText = gerarTexto(f);
+  document.getElementById('modal-view-body').innerHTML = '<div class="export-block">' + _copyText + '</div>';
+  abrirModal('modal-view');
+}
+
+function copiarFormato() {
+  navigator.clipboard.writeText(_copyText).then(function() { toast('Copiado!'); }).catch(function() { toast('Use Ctrl+C'); });
+}
+
+// ── HISTÓRICO ──
+function renderHistEmpresas() {
+  var sel = document.getElementById('hist-emp-filter');
+  sel.innerHTML = '<option value="">Todas as empresas</option>';
+  DB.empresas.forEach(function(e) { sel.innerHTML += '<option value="' + e.id + '">' + e.nome + '</option>'; });
+}
+
+function carregarHistorico() {
+  var list = document.getElementById('hist-list');
+  list.innerHTML = '<div style="text-align:center;padding:30px;color:var(--g400)"><span class="loader"></span>Carregando...</div>';
+  api({ action: 'getFuncionarios', empresaId: '' }, function(r) {
+    if (r.funcionarios) {
+      DB.funcionarios = r.funcionarios;
+      renderHistorico();
+      renderHistEmpresas();
+      updateStats();
+    }
+  });
+}
+
+function renderHistorico() {
+  var empId = document.getElementById('hist-emp-filter').value;
+  var orig = document.getElementById('hist-orig-filter').value;
+  var busca = (document.getElementById('busca-hist').value || '').toLowerCase();
+  var list = DB.funcionarios.filter(function(f) {
+    if (empId && f.empresaId !== empId) return false;
+    if (orig && f.origem !== orig) return false;
+    var en = (f.empresaNome || '').toLowerCase();
+    if (busca && !(f.nome.toLowerCase().includes(busca) || f.cpf.includes(busca) || en.includes(busca))) return false;
+    return true;
+  });
+  var c = document.getElementById('hist-list');
+  if (!list.length) { c.innerHTML = '<div class="empty-state"><div class="ei">📋</div><p>Nenhum registro encontrado.</p></div>'; return; }
+  var grouped = {};
+  list.forEach(function(f) { if (!grouped[f.empresaId]) grouped[f.empresaId] = []; grouped[f.empresaId].push(f); });
+  c.innerHTML = '';
+  Object.keys(grouped).forEach(function(eid) {
+    var emp = DB.empresas.find(function(e) { return e.id === eid; });
+    var nome = emp ? emp.nome : (grouped[eid][0].empresaNome || eid);
+    var grp = document.createElement('div');
+    grp.className = 'card fade-in';
+    var inner = '<div class="card-title"><div class="odot"></div>' + nome +
+      '<span style="margin-left:8px;font-size:11px;color:var(--g400)">' + grouped[eid].length + ' registro(s)</span>' +
+      '<button class="btn btn-green" style="margin-left:auto;font-size:10px;padding:5px 12px" onclick="copiarGrupo(\'' + eid + '\')">📋 Copiar Todos</button></div>';
+    grouped[eid].forEach(function(f) {
+      var tc = { ADMISSIONAL: 'adm', PERIÓDICO: 'per', DEMISSIONAL: 'dem', 'RETORNO AO TRABALHO': 'ret', 'MUDANÇA DE FUNÇÃO': 'mud' }[f.tipo] || 'adm';
+      var origLabel = f.origem === 'cliente' ? '<span style="font-size:9px;background:rgba(59,130,246,.15);color:#93C5FD;border:1px solid rgba(59,130,246,.2);padding:1px 6px;border-radius:6px;margin-left:4px">cliente</span>' : '';
+      inner += '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04)">' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-weight:600;font-size:13px">' + f.nome + origLabel + '</div>' +
+          '<div style="font-size:11px;color:var(--g400)">' + f.cpf + (f.nasc ? ' · ' + fmtDate(f.nasc) : '') + (f.unidade ? ' · ' + f.unidade : '') + '</div>' +
+          '<span class="ftag ' + tc + '" style="margin-top:5px;display:inline-block">' + f.tipo + '</span>' +
+        '</div>' +
+        '<div style="display:flex;gap:5px">' +
+          '<button class="icon-btn" onclick="verFormato(\'' + f.id + '\')">📋</button>' +
+          '<button class="icon-btn" onclick="editarFunc(\'' + f.id + '\')">✏</button>' +
+        '</div>' +
+      '</div>';
+    });
+    grp.innerHTML = inner;
+    c.appendChild(grp);
+  });
+}
+
+function copiarGrupo(empId) {
+  var list = DB.funcionarios.filter(function(f) { return f.empresaId === empId; });
+  var txt = list.map(function(f) { return gerarTexto(f); }).join('\n\n');
+  navigator.clipboard.writeText(txt).then(function() { toast('Copiado ' + list.length + ' registro(s)'); }).catch(function() { toast('Erro ao copiar'); });
+}
+
+function exportarCSV() {
+  var list = DB.funcionarios;
+  if (!list.length) { toast('Nenhum funcionário cadastrado'); return; }
+  var headers = ['ID','Empresa','Unidade','Nome','CPF','Nascimento','Funcao','Setor','Tipo','Data Adm/Exame','Obs','Enviado Em','Origem'];
+  var rows = list.map(function(f) {
+    return [f.id, f.empresaNome || '', f.unidade || '', f.nome, f.cpf, f.nasc ? fmtDate(f.nasc) : '', f.funcao, f.setor || '', f.tipo, f.dataAdm ? fmtDate(f.dataAdm) : '', f.obs || '', f.enviadoEm || '', f.origem || ''].map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+  });
+  var csv = [headers.join(',')].concat(rows).join('\n');
+  var b = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = 'SGG_' + new Date().toLocaleDateString('pt-BR').replace(/\//g, '-') + '.csv';
+  a.click();
+  toast('CSV exportado — ' + list.length + ' registros');
+}
+
+// ── STATS ──
+function updateStats() {
+  document.getElementById('st-ne').textContent = DB.empresas.length;
+  var nu = DB.empresas.reduce(function(a, e) { return a + (e.unidades ? e.unidades.length : 0); }, 0);
+  document.getElementById('st-nu').textContent = nu;
+  document.getElementById('st-nf').textContent = DB.funcionarios.length;
+}
+
+function renderSelEmpresas() {
+  var sel = document.getElementById('sel-empresa');
+  var val = sel.value;
+  sel.innerHTML = '<option value="">— Selecione —</option>';
+  DB.empresas.forEach(function(e) { sel.innerHTML += '<option value="' + e.id + '">' + e.nome + '</option>'; });
+  if (val) sel.value = val;
+}
+
+// ── UTILS ──
+function fmtDate(d) {
+  if (!d) return '';
+  var p = d.toString().split('-');
+  if (p.length === 3) return p[2] + '/' + p[1] + '/' + p[0];
+  return d;
+}
+function fmtCpf(el) {
+  var v = el.value.replace(/\D/g, '').slice(0, 11);
+  v = v.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/(\d{3})\.(\d{3})\.(\d{3})(\d)/, '$1.$2.$3-$4');
+  el.value = v;
+}
+function fmtCnpj(el) {
+  var v = el.value.replace(/\D/g, '').slice(0, 14);
+  v = v.replace(/(\d{2})(\d)/, '$1.$2').replace(/(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/(\d{2})\.(\d{3})\.(\d{3})(\d)/, '$1.$2.$3/$4').replace(/(\d{4})(\d)/, '$1-$2');
+  el.value = v;
+}
+function abrirModal(id) { document.getElementById(id).classList.add('show'); }
+function fecharModal(id) { document.getElementById(id).classList.remove('show'); }
+function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(function() { t.classList.remove('show'); }, 2800); }
+document.querySelectorAll('.modal-overlay').forEach(function(ov) { ov.addEventListener('click', function(e) { if (e.target === ov) fecharModal(ov.id); }); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.show').forEach(function(m) { m.classList.remove('show'); }); });
+
+init();
+</script>
+</body>
+</html>

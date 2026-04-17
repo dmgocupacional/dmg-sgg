@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agendamento de Exame — DMG Ocupacional</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#1A2F5A;--navy-d:#0F1F3D;--orange:#D4720A;--orange-l:#F36F21;--white:#FFF;--g50:#F8FAFC;--g100:#F1F5F9;--g200:#E2E8F0;--g300:#CBD5E1;--g400:#94A3B8;--g600:#475569;--g800:#1E293B;--green:#059669;--red:#DC2626;--radius:14px}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--navy-d);color:var(--white);min-height:100vh;display:flex;flex-direction:column}
+
+/* HEADER */
+.header{background:rgba(15,31,61,.97);border-bottom:3px solid var(--orange);padding:16px 24px;display:flex;align-items:center;gap:16px}
+.brand{font-family:'Montserrat',sans-serif;font-weight:800;font-size:15px;letter-spacing:2px}
+.brand span{color:var(--orange)}
+.header-empresa{flex:1;text-align:right}
+.header-empresa .he-label{font-size:10px;color:var(--g400);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.header-empresa .he-nome{font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;color:var(--white)}
+
+/* MAIN */
+main{flex:1;padding:32px 16px;max-width:600px;margin:0 auto;width:100%}
+
+/* STEPS */
+.steps-bar{display:flex;gap:0;margin-bottom:28px;background:rgba(255,255,255,.04);border-radius:12px;padding:4px;border:1px solid rgba(255,255,255,.06)}
+.step-pill{flex:1;text-align:center;padding:8px;border-radius:9px;font-family:'Montserrat',sans-serif;font-weight:600;font-size:11px;color:var(--g400);transition:all .3s;cursor:default}
+.step-pill.active{background:var(--orange);color:var(--white)}
+.step-pill.done{color:var(--green)}
+
+/* CARDS */
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:24px;margin-bottom:16px}
+.card-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:16px;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.odot{width:10px;height:10px;border-radius:50%;background:var(--orange);flex-shrink:0}
+
+/* FORM */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:11px;color:var(--g400);font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.field input,.field select,.field textarea{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 16px;color:var(--white);font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:border-color .2s;width:100%;-webkit-appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--orange);background:rgba(255,255,255,.09)}
+.field input::placeholder{color:rgba(255,255,255,.2)}
+.field select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394A3B8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;background-color:rgba(255,255,255,.07)}
+.field select option{background:#0F1F3D;color:#fff}
+.field textarea{resize:none;min-height:80px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.req{color:var(--orange)}
+
+/* UNIDADE SELECT */
+.unit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.unit-opt{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1);border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .2s;font-family:'Montserrat',sans-serif;font-weight:600;font-size:13px;text-align:center}
+.unit-opt:hover{border-color:rgba(212,114,10,.5);background:rgba(212,114,10,.06)}
+.unit-opt.selected{border-color:var(--orange);background:rgba(212,114,10,.1);color:var(--orange)}
+
+/* BUTTONS */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:12px;border:none;font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s;width:100%}
+.btn-primary{background:var(--orange);color:var(--white)}
+.btn-primary:hover{background:var(--orange-l)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);color:var(--g300)}
+.btn-secondary:hover{background:rgba(255,255,255,.1)}
+.btn-add{background:rgba(212,114,10,.08);border:2px dashed rgba(212,114,10,.3);color:var(--orange);padding:12px;border-radius:12px;font-family:'Montserrat',sans-serif;font-weight:600;font-size:13px;cursor:pointer;transition:all .2s;width:100%;margin-top:4px}
+.btn-add:hover{background:rgba(212,114,10,.15);border-color:var(--orange)}
+
+/* FUNC LIST REVIEW */
+.func-review{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.fr-avatar{width:36px;height:36px;border-radius:50%;background:rgba(212,114,10,.2);border:2px solid rgba(212,114,10,.3);display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;color:var(--orange);flex-shrink:0}
+.fr-info{flex:1;min-width:0}
+.fr-name{font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px}
+.fr-meta{font-size:11px;color:var(--g400);margin-top:2px}
+.fr-tag{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;margin-top:5px;font-family:'Montserrat',sans-serif;background:rgba(5,150,105,.15);color:#34D399;border:1px solid rgba(5,150,105,.2)}
+
+/* SEPARADOR */
+.sep{height:1px;background:rgba(255,255,255,.06);margin:18px 0}
+
+/* SUCCESS */
+.success-screen{text-align:center;padding:40px 20px}
+.success-icon{width:72px;height:72px;border-radius:50%;background:rgba(5,150,105,.15);border:3px solid rgba(5,150,105,.3);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 20px}
+.success-screen h2{font-family:'Montserrat',sans-serif;font-weight:800;font-size:22px;margin-bottom:8px}
+.success-screen p{font-size:14px;color:var(--g400);line-height:1.6;max-width:360px;margin:0 auto}
+
+/* ERROR / LOADING */
+.center-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:40px 20px;text-align:center}
+.center-screen .icon{font-size:40px;margin-bottom:16px;opacity:.4}
+.loader{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.2);border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* FOOTER */
+footer{text-align:center;padding:20px;font-size:12px;color:var(--g400);border-top:1px solid rgba(255,255,255,.05)}
+footer span{color:var(--orange);font-weight:600}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:var(--white);padding:10px 22px;border-radius:12px;font-size:13px;font-weight:600;z-index:999;transition:transform .35s;border:1px solid var(--orange);pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@media(max-width:480px){
+  .field-row{grid-template-columns:1fr}
+  .unit-grid{grid-template-columns:1fr}
+  main{padding:20px 14px}
+}
+
+.fade-in{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="brand">DMG <span>Ocupacional</span></div>
+  <div class="header-empresa">
+    <div class="he-label">Agendamento para</div>
+    <div class="he-nome" id="header-empresa-nome">Carregando...</div>
+  </div>
+</header>
+
+<main id="main-content">
+  <div class="center-screen">
+    <div class="loader"></div>
+    <p style="margin-top:14px;color:var(--g400);font-size:13px">Carregando informações...</p>
+  </div>
+</main>
+
+<footer>
+  Powered by <span>DMG Ocupacional</span> · Sistema SGG
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var EMP = null;
+var API_URL = '';
+var funcionarios = [];
+var currentStep = 1;
+var selectedUnidade = '';
+
+// ── PARSE PARAMS ──
+function getParam(name) {
+  var params = new URLSearchParams(window.location.search);
+  return params.get(name) || '';
+}
+
+// ── INIT ──
+function init() {
+  var empId = getParam('emp');
+  API_URL = getParam('api');
+  if (!empId || !API_URL) {
+    showError('Link inválido. Solicite um novo link ao time DMG.');
+    return;
+  }
+  fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify({ action: 'getEmpresaByLink', linkId: empId })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(r) {
+    if (r.empresa) {
+      EMP = r.empresa;
+      document.getElementById('header-empresa-nome').textContent = EMP.nome;
+      renderStep1();
+    } else {
+      showError('Empresa não encontrada. Solicite um novo link.');
+    }
+  })
+  .catch(function() { showError('Erro de conexão. Tente novamente em instantes.'); });
+}
+
+// ── ERROR ──
+function showError(msg) {
+  document.getElementById('main-content').innerHTML =
+    '<div class="center-screen"><div class="icon">⚠</div>' +
+    '<p style="font-size:14px;color:var(--g400)">' + msg + '</p></div>';
+}
+
+// ── STEP 1: Unidade (se tiver mais de 1) ──
+function renderStep1() {
+  if (!EMP.unidades || EMP.unidades.length <= 1) {
+    selectedUnidade = (EMP.unidades && EMP.unidades.length) ? EMP.unidades[0] : '';
+    currentStep = 2;
+    renderStep2();
+    return;
+  }
+  currentStep = 1;
+  var html =
+    '<div class="steps-bar">' +
+      '<div class="step-pill active">1 · Unidade</div>' +
+      '<div class="step-pill">2 · Funcionários</div>' +
+      '<div class="step-pill">3 · Confirmar</div>' +
+    '</div>' +
+    '<div class="card fade-in">' +
+      '<div class="card-title"><div class="odot"></div>Selecione a Unidade</div>' +
+      '<p style="font-size:13px;color:var(--g400);margin-bottom:16px">Para qual unidade da ' + EMP.nome + ' são os exames?</p>' +
+      '<div class="unit-grid" id="unit-grid">';
+  EMP.unidades.forEach(function(u) {
+    html += '<div class="unit-opt" onclick="selecionarUnidade(\'' + u + '\')">' + u + '</div>';
+  });
+  html += '</div></div>';
+  document.getElementById('main-content').innerHTML = html;
+}
+
+function selecionarUnidade(u) {
+  selectedUnidade = u;
+  document.querySelectorAll('.unit-opt').forEach(function(el) {
+    el.classList.toggle('selected', el.textContent === u);
+  });
+  setTimeout(function() { currentStep = 2; renderStep2(); }, 300);
+}
+
+// ── STEP 2: Adicionar funcionários ──
+function renderStep2() {
+  var stepBar = buildStepBar(2);
+  var html = stepBar +
+    '<div class="card fade-in">' +
+      '<div class="card-title"><div class="odot"></div>Dados do Funcionário</div>' +
+      (selectedUnidade ? '<div style="font-size:12px;color:var(--orange);margin-bottom:14px;font-weight:600">📍 ' + selectedUnidade + '</div>' : '') +
+      buildFuncForm('new') +
+      '<button class="btn btn-primary" onclick="adicionarFunc()" style="margin-top:8px">Adicionar à Lista</button>' +
+    '</div>';
+
+  if (funcionarios.length) {
+    html += '<div class="card fade-in">' +
+      '<div class="card-title"><div class="odot"></div>Adicionados (' + funcionarios.length + ')</div>';
+    funcionarios.forEach(function(f, i) {
+      var init = f.nome.split(' ').slice(0,2).map(function(w){return w[0]}).join('');
+      html += '<div class="func-review">' +
+        '<div class="fr-avatar">' + init + '</div>' +
+        '<div class="fr-info"><div class="fr-name">' + f.nome + '</div>' +
+        '<div class="fr-meta">CPF: ' + f.cpf + ' · Nasc: ' + fmtDate(f.nasc) + '</div>' +
+        '<div class="fr-tag">' + f.tipo + ' · ' + f.funcao + '</div></div>' +
+        '<button onclick="removerFunc(' + i + ')" style="background:none;border:none;color:#F87171;cursor:pointer;font-size:18px;padding:4px">✕</button>' +
+        '</div>';
+    });
+    html += '<button class="btn btn-primary" onclick="renderStep3()" style="margin-top:8px">Revisar e Enviar →</button>' +
+      '</div>';
+  }
+  document.getElementById('main-content').innerHTML = html;
+  // Foco no primeiro campo
+  setTimeout(function() { var el = document.getElementById('f-nome'); if(el) el.focus(); }, 100);
+}
+
+function buildFuncForm(prefix) {
+  return '<div class="field"><label>Nome Completo <span class="req">*</span></label>' +
+    '<input id="f-nome" type="text" placeholder="NOME COMPLETO" oninput="this.value=this.value.toUpperCase()"></div>' +
+    '<div class="field-row">' +
+      '<div class="field"><label>CPF <span class="req">*</span></label><input id="f-cpf" type="text" placeholder="000.000.000-00" maxlength="14" oninput="fmtCpf(this)" inputmode="numeric"></div>' +
+      '<div class="field"><label>Nascimento <span class="req">*</span></label><input id="f-nasc" type="date"></div>' +
+    '</div>' +
+    '<div class="field-row">' +
+      '<div class="field"><label>Função / Cargo <span class="req">*</span></label><input id="f-funcao" type="text" placeholder="OPERADOR I" oninput="this.value=this.value.toUpperCase()"></div>' +
+      '<div class="field"><label>Setor</label><input id="f-setor" type="text" placeholder="OPERAÇÕES" oninput="this.value=this.value.toUpperCase()"></div>' +
+    '</div>' +
+    '<div class="field-row">' +
+      '<div class="field"><label>Tipo de Exame</label>' +
+        '<select id="f-tipo">' +
+          '<option value="ADMISSIONAL">Admissional</option>' +
+          '<option value="PERIÓDICO">Periódico</option>' +
+          '<option value="DEMISSIONAL">Demissional</option>' +
+          '<option value="RETORNO AO TRABALHO">Retorno ao Trabalho</option>' +
+          '<option value="MUDANÇA DE FUNÇÃO">Mudança de Função</option>' +
+        '</select>' +
+      '</div>' +
+      '<div class="field"><label>Data</label><input id="f-data" type="date"></div>' +
+    '</div>' +
+    '<div class="field"><label>Observações</label><textarea id="f-obs" placeholder="Informações adicionais..."></textarea></div>';
+}
+
+function adicionarFunc() {
+  var nome = document.getElementById('f-nome').value.trim();
+  var cpf = document.getElementById('f-cpf').value.trim();
+  var nasc = document.getElementById('f-nasc').value;
+  var funcao = document.getElementById('f-funcao').value.trim();
+  if (!nome || !cpf || !nasc || !funcao) { toast('Preencha Nome, CPF, Nascimento e Função'); highlightRequired(); return; }
+  funcionarios.push({
+    nome: nome, cpf: cpf, nasc: nasc, funcao: funcao,
+    setor: document.getElementById('f-setor').value.trim(),
+    tipo: document.getElementById('f-tipo').value,
+    dataAdm: document.getElementById('f-data').value,
+    obs: document.getElementById('f-obs').value.trim()
+  });
+  toast(nome.split(' ')[0] + ' adicionado!');
+  renderStep2();
+}
+
+function highlightRequired() {
+  ['f-nome','f-cpf','f-nasc','f-funcao'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el && !el.value.trim()) { el.style.borderColor='var(--red)'; setTimeout(function(){ el.style.borderColor=''; },2000); }
+  });
+}
+
+function removerFunc(i) {
+  funcionarios.splice(i, 1);
+  renderStep2();
+}
+
+// ── STEP 3: Revisão ──
+function renderStep3() {
+  if (!funcionarios.length) { toast('Adicione pelo menos um funcionário'); return; }
+  var stepBar = buildStepBar(3);
+  var html = stepBar + '<div class="card fade-in"><div class="card-title"><div class="odot"></div>Revisão do Envio</div>';
+  html += '<div style="background:rgba(212,114,10,.06);border:1px solid rgba(212,114,10,.2);border-radius:10px;padding:12px 16px;margin-bottom:16px">' +
+    '<div style="font-size:11px;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:4px">Empresa</div>' +
+    '<div style="font-family:Montserrat;font-weight:700;font-size:14px">' + EMP.nome + '</div>' +
+    (selectedUnidade ? '<div style="font-size:12px;color:var(--orange);margin-top:2px">📍 ' + selectedUnidade + '</div>' : '') +
+    '</div>';
+  html += '<div style="font-family:Montserrat;font-weight:600;font-size:12px;color:var(--g400);margin-bottom:10px">' + funcionarios.length + ' FUNCIONÁRIO(S)</div>';
+  funcionarios.forEach(function(f, i) {
+    var init = f.nome.split(' ').slice(0,2).map(function(w){return w[0]}).join('');
+    html += '<div class="func-review">' +
+      '<div class="fr-avatar">' + init + '</div>' +
+      '<div class="fr-info"><div class="fr-name">' + f.nome + '</div>' +
+      '<div class="fr-meta">CPF: ' + f.cpf + ' · Nasc: ' + fmtDate(f.nasc) + '</div>' +
+      '<div class="fr-tag">' + f.tipo + ' · ' + f.funcao + (f.dataAdm ? ' · ' + fmtDate(f.dataAdm) : '') + '</div></div>' +
+      '</div>';
+  });
+  html += '<div class="sep"></div>' +
+    '<button class="btn btn-primary" id="send-btn" onclick="enviarTudo()" style="margin-bottom:10px">✓ Confirmar Envio</button>' +
+    '<button class="btn btn-secondary" onclick="renderStep2()">← Voltar e Editar</button>' +
+    '</div>';
+  document.getElementById('main-content').innerHTML = html;
+}
+
+// ── ENVIAR ──
+function enviarTudo() {
+  var btn = document.getElementById('send-btn');
+  btn.innerHTML = '<span class="loader"></span>Enviando...'; btn.disabled = true;
+  var total = funcionarios.length;
+  var sent = 0;
+  var errs = 0;
+  funcionarios.forEach(function(f) {
+    fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'saveFuncionario',
+        id: '', empresaId: EMP.id, empresaNome: EMP.nome,
+        unidade: selectedUnidade,
+        nome: f.nome, cpf: f.cpf, nasc: f.nasc,
+        funcao: f.funcao, setor: f.setor || '',
+        tipo: f.tipo, dataAdm: f.dataAdm || '', obs: f.obs || '',
+        origem: 'cliente'
+      })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(r) { if (r.ok) sent++; else errs++; checkDone(); })
+    .catch(function() { errs++; checkDone(); });
+  });
+  function checkDone() {
+    if (sent + errs >= total) {
+      if (errs === 0) showSuccess();
+      else {
+        btn.innerHTML = 'Tentar novamente'; btn.disabled = false;
+        toast('Erro ao enviar ' + errs + ' registro(s). Tente novamente.');
+      }
+    }
+  }
+}
+
+function showSuccess() {
+  document.getElementById('main-content').innerHTML =
+    '<div class="success-screen fade-in">' +
+      '<div class="success-icon">✓</div>' +
+      '<h2>Enviado com Sucesso!</h2>' +
+      '<p>Os dados de <strong>' + funcionarios.length + ' funcionário(s)</strong> foram recebidos e encaminhados ao time DMG Ocupacional.</p>' +
+      '<p style="margin-top:12px;font-size:12px;color:var(--g400)">Em breve nossa equipe entrará em contato para confirmar o agendamento.</p>' +
+      '<div style="margin-top:28px;padding:16px;background:rgba(212,114,10,.06);border:1px solid rgba(212,114,10,.2);border-radius:12px;font-size:12px;color:var(--g300)">' +
+        '<strong style="color:var(--orange)">Dúvidas?</strong><br>Entre em contato com o time DMG Ocupacional.' +
+      '</div>' +
+    '</div>';
+  funcionarios = [];
+}
+
+// ── HELPERS ──
+function buildStepBar(active) {
+  var steps = ['1 · Unidade','2 · Funcionários','3 · Confirmar'];
+  // Se empresa tem 1 unidade, pula step 1
+  if (!EMP.unidades || EMP.unidades.length <= 1) {
+    steps = ['Funcionários','Confirmar'];
+    active = active - 1;
+  }
+  var html = '<div class="steps-bar">';
+  steps.forEach(function(s, i) {
+    var cls = (i+1 === active) ? 'active' : (i+1 < active) ? 'done' : '';
+    html += '<div class="step-pill ' + cls + '">' + (i+1 < active ? '✓ ' : '') + s + '</div>';
+  });
+  return html + '</div>';
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  var p = d.toString().split('-');
+  if (p.length === 3) return p[2] + '/' + p[1] + '/' + p[0];
+  return d;
+}
+
+function fmtCpf(el) {
+  var v = el.value.replace(/\D/g, '').slice(0, 11);
+  v = v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/(\d{3})\.(\d{3})\.(\d{3})(\d)/,'$1.$2.$3-$4');
+  el.value = v;
+}
+
+function toast(m) {
+  var t = document.getElementById('toast'); t.textContent = m; t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2800);
+}
+
+init();
+</script>
+</body>
+</html>
